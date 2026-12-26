@@ -7,7 +7,8 @@
     "build": "node scripts/prepare.mjs",
     "ios:setup": "node scripts/ios-setup.mjs",
     "ios:open": "npm run ios:setup && cap open ios",
-    "ios:build": "npm run ios:setup && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build"
+    "ios:build": "npm run ios:setup && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build",
+    "ios:ipa": "node scripts/ios-ipa.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0",
