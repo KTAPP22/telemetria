@@ -184,16 +184,104 @@ footer{margin-top:16px;font-size:11px}
  .full .screen,.full .screen.portrait{position:absolute;top:50%;left:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;box-sizing:border-box;padding:max(4px,env(safe-area-inset-top),env(safe-area-inset-bottom),env(safe-area-inset-left),env(safe-area-inset-right));}
  .full .screen-header{min-height:26px;margin:0 0 3px}.full .screen-header .exit{min-height:26px;font-size:10px;padding:3px 8px}
 }
+
+.session-home{max-width:620px;margin:12px auto;padding:18px}
+.session-home label,.pilot-setup label{display:block;color:var(--muted);font-size:13px;font-weight:650;margin-bottom:7px}
+.session-home select,.pilot-setup input{width:100%;min-height:44px;background:#0b141d;border:1px solid var(--line);border-radius:8px;color:var(--white);font-size:16px;padding:10px 12px}
+.connection-note{font-size:12px;color:var(--muted);margin:7px 0 12px}
+.session-modes{display:grid;grid-template-columns:1fr;gap:8px}
+.session-mode{min-height:58px;font-size:16px;font-weight:800;text-align:left;padding:14px 16px;border:1px solid #31534f;background:#152d2d;color:#81f8de}
+.session-mode:disabled{opacity:.55;color:var(--muted);background:#172029}
+.session-mode:not(:disabled):hover{background:#1b4840;border-color:var(--accent)}
+.pilot-setup{max-width:520px;margin:12px auto}
+.pilot-setup .actions button{flex:1}
+.timing-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.timing-status a{color:var(--accent);margin-left:auto}
+.timing-empty{text-align:center!important;color:var(--muted);padding:22px!important}
+.full .screen-header{gap:7px;white-space:nowrap;overflow:hidden}
+.full .screen-header [data-live-state]{color:#a5b8c5;font-size:clamp(9px,1.3vw,12px);max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.full .screen-header .live-circuit-name{max-width:55%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,1.3vw,12px);margin-left:auto}
+@media(max-width:600px){.session-home{padding:12px;margin:8px 0}.session-mode{min-height:54px}.timing-status a{margin-left:0}}
+body.is-home footer{display:none!important}
 </style></head>
-<body><main class="layout"><header><div class="brand"><div class="logo">T</div><div><strong>TELEMETRIA</strong><small>SPRINT LAB</small></div></div><div class="status"><span class="dot"></span> PROTOTIPO · SIN GPS</div></header>
-<nav id="nav" aria-label="Navegación"></nav><div id="view"></div><footer>TELEMETRIA · Prototipo visual v0.1 · Todos los datos de pista son simulados.</footer></main>
+<body><main class="layout"><header><div class="brand"><div class="logo">T</div><div><strong>TELEMETRIA</strong><small>SPRINT LAB</small></div></div><div class="status"><span class="dot"></span> APEX · SIN GPS</div></header>
+<nav id="nav" aria-label="Navegación"></nav><div id="view"></div><footer>TELEMETRIA · Vista de edición con datos de ejemplo. El modo piloto usa el timing del circuito.</footer></main>
 <script>
 const MODULES={position:['Posición','P3','#f3f6f9'],laps:['Vueltas','8 / 15','#f3f6f9'],delta:['Delta','−0.284','#36e7c2'],last:['Última vuelta','52.384','#f3f6f9'],best:['Mejor vuelta','52.102','#bd91ff'],front:['Rival delante','1.245','#f3f6f9'],back:['Rival detrás','0.842','#f3f6f9'],speed:['Velocidad','78 km/h','#f3f6f9'],ideal:['Vuelta ideal','51.842','#36e7c2'],remaining:['Tiempo restante','02:48','#f3f6f9'],kart:['Número de kart','22','#f3f6f9'],s1:['Sector 1','17.241','#36e7c2'],s2:['Sector 2','18.032','#bd91ff'],s3:['Sector 3','17.111','#efb55e'],g:['Fuerza G','1.42 G','#f3f6f9'],current:['Vuelta actual','28.106','#f3f6f9']};
 const PRESETS={Entrenamiento:['laps','speed','delta','last','best','ideal','g'],Clasificación:['position','remaining','delta','last','best','ideal','s1','s2','s3'],Sprint:['position','laps','delta','last','best','front','back']};
+const CIRCUITS=[
+ {id:'lucas',name:'Kartódromo Lucas Guerrero',port:9953,url:'https://live.apex-timing.com/kartodromo-lucas-guerrero/'},
+ {id:'campillos',name:'Kart Center Campillos',port:9373,url:'https://www.apex-timing.com/live-timing/kartcenter-campillos/'},
+ {id:'vendrell',name:'Karting Vendrell',port:10763,url:'https://live.apex-timing.com/karting-vendrell/'},
+ {id:'zuera',name:'Circuito Internacional de Zuera',port:6943,url:'https://live.apex-timing.com/circuito-internacional-zuera/'},
+ {id:'ariza',name:'Ariza Racing Circuit',port:8970,url:'https://www.apex-timing.com/live-timing/ariza-racing-circuit/index.html'},
+ {id:'henakart',name:'Henakart',port:9980,url:'https://www.apex-timing.com/live-timing/HENAKART/index.html'}
+];
+const modeLabel=m=>m==='Sprint'?'Carrera':m;
+const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+function lapMs(v){const m=String(v??'').trim().match(/^(?:(\d+):)?(\d{1,3})[.,](\d{3})$/);if(!m)return null;const t=(Number(m[1]||0)*60+Number(m[2]))*1000+Number(m[3]);return t>0&&t<600000?t:null}
+function formatLap(ms){if(!Number.isFinite(ms))return '—';const sec=(ms%60000/1000).toFixed(3);return ms>=60000?Math.floor(ms/60000)+':'+sec.padStart(6,'0'):(ms/1000).toFixed(3)}
+function intVal(v){const s=String(v??'').trim();return /^\d+$/.test(s)?Number(s):null}
+function gapValue(v){const s=String(v??'').trim();return /^\+?\d+(?:[.,]\d{1,3})?$/.test(s)?s.replace(',','.').replace(/^\+/,''):'—'}
+class LiveDecoder{
+ constructor(){this.mapping={};this.rows=new Map();this.phase='Sin señal de tanda'}
+ feed(message){let changed=false;for(const line of String(message).split(/\r?\n/)){
+   const match=line.match(/^([^|]+)(?:\|([^|]*)(?:\|(.*))?)?$/);if(!match)continue;
+   const [,key,style='',value='']=match;
+   if(key==='init'){this.rows.clear();this.mapping={};this.phase=style==='n'?'Esperando nueva tanda':'Sin señal de tanda';changed=true;continue}
+   if(key==='light'){const tokens=style.toLowerCase().split(/\s+/);if(tokens.includes('lf')||tokens.includes('chequered')||tokens.includes('checkered'))this.phase='Tanda finalizada';else if(tokens.includes('lg')||tokens.includes('green'))this.phase='Tanda en curso';continue}
+   if(key==='grid'){const html=new DOMParser().parseFromString('<table>'+value+'</table>','text/html');const head=html.querySelector('tr[data-id="r0"]');const mapping={};
+    if(head)for(const td of head.querySelectorAll('[data-id][data-type]')){const type=normalize(td.dataset.type),label=normalize(td.textContent).replace(/\./g,''),col=td.dataset.id.replace(/^r0/,'');mapping[type]=col;
+      if(['pos','posicion','position','rank','puesto'].includes(label)||type==='pos')mapping.position=col;
+      if(['intervalo','interval','int','difference to previous','dif anterior'].includes(label)||['int','interval'].includes(type))mapping.interval=col;
+      for(let n=1;n<=3;n++)if(['s'+n,'sector '+n,'sector'+n].includes(label)||type==='s'+n)mapping['sector'+n]=col;
+    }
+    if(Object.keys(mapping).length)this.mapping=mapping;this.rows.clear();
+    for(const tr of html.querySelectorAll('tr[data-id]')){const id=tr.dataset.id;if(id==='r0')continue;const row={};for(const td of tr.querySelectorAll('td[data-id]'))row[td.dataset.id.startsWith(id)?td.dataset.id.slice(id.length):td.dataset.id]=td.textContent.trim();this.rows.set(id,row)}
+    changed=true;continue}
+   const cell=key.match(/^(r\d+)(c\d+)$/);if(!cell)continue;const [,id,col]=cell;if(id==='r0')continue;const row=this.rows.get(id)||{};row[col]=value;this.rows.set(id,row);changed=true;
+  }return changed}
+ snapshot(){const out=[];for(const raw of this.rows.values()){const get=k=>String(raw[this.mapping[k]]??'').trim();const kart=get('no');if(!/^\d{1,5}$/.test(kart))continue;const row={kart:String(Number(kart)),count:intVal(get('tlp')),last:lapMs(get('llp')),best:lapMs(get('blp')),driver:get('dr'),position:intVal(get('position').replace(/^P/i,'')),interval:gapValue(get('interval')),s1:lapMs(get('sector1')),s2:lapMs(get('sector2')),s3:lapMs(get('sector3'))};out.push(row)}
+  return out.sort((a,b)=>(a.position??Infinity)-(b.position??Infinity)||Number(a.kart)-Number(b.kart))}
+}
+let circuitId='',kartByCircuit={},connection=null,retryTimer=null,liveGeneration=0;
+let live={state:'Selecciona un circuito',rows:[],lastData:0,phase:'',error:''};
+const currentCircuit=()=>CIRCUITS.find(c=>c.id===circuitId);
+const currentKart=()=>kartByCircuit[circuitId]||'';
+function liveStatus(){if(!circuitId)return 'Selecciona un circuito';if(live.state==='Datos en directo'&&Date.now()-live.lastData>120000)return 'Sin datos recientes';return live.state}
+function activeRows(){return liveStatus()==='Datos en directo'?live.rows:[]}
+function liveValue(id){
+ const kart=currentKart(),rows=activeRows(),row=rows.find(r=>r.kart===kart);
+ if(id==='kart')return kart||'—';if(!row)return '—';
+ if(id==='position')return row.position!=null&&row.position>0?'P'+row.position:'—';
+ if(id==='laps')return row.count??'—';
+ if(id==='last'||id==='best'||/^s[123]$/.test(id))return formatLap(row[id]);
+ if(id==='front')return row.position>1?row.interval:'—';
+ if(id==='back'){const following=rows.find(r=>r.position===row.position+1);return row.position>0&&following?following.interval:'—'}
+ return '—';
+}
+function liveTimingRows(){const rows=activeRows();if(!rows.length)return '<tr><td colspan="6" class="timing-empty">'+escapeHtml(liveStatus())+'</td></tr>';
+ return rows.map(r=>'<tr '+(r.kart===currentKart()?'class="green"':'')+'>'+[r.position??'—',r.kart,r.count??'—',formatLap(r.last),formatLap(r.best),r.interval].map(v=>'<td>'+escapeHtml(v)+'</td>').join('')+'</tr>').join('')}
+function kartChoices(){return activeRows().map(r=>'<option value="'+escapeHtml(r.kart)+'">'+escapeHtml(r.driver)+'</option>').join('')}
+function refreshLiveUI(){for(const el of document.querySelectorAll('[data-live-state]'))el.textContent=liveStatus();for(const el of document.querySelectorAll('[data-live-phase]'))el.textContent=live.phase||'';for(const el of document.querySelectorAll('[data-live-field]'))el.textContent=liveValue(el.dataset.liveField);const table=document.querySelector('[data-live-table]');if(table)table.innerHTML=liveTimingRows();const list=document.querySelector('#kart-options');if(list)list.innerHTML=kartChoices();if(full)requestAnimationFrame(fitFull)}
+function stopCircuit(){liveGeneration++;clearTimeout(retryTimer);retryTimer=null;if(connection){clearTimeout(connection.timeout);const ws=connection.ws;connection=null;if(ws){ws.onclose=ws.onmessage=ws.onerror=ws.onopen=null;try{ws.close()}catch{}}}}
+function connectCircuit(delay=2000){const c=currentCircuit();if(!c)return;const gen=liveGeneration,decoder=new LiveDecoder(),conn={ws:null,timeout:null};connection=conn;const current=()=>gen===liveGeneration&&connection===conn;live={state:'Conectando con Apex Timing',rows:[],lastData:0,phase:'',error:''};refreshLiveUI();
+ let ws;function retry(){if(!current())return;live.state='Sin conexión · reintentando';live.rows=[];refreshLiveUI();retryTimer=setTimeout(()=>{if(current())connectCircuit(Math.min(delay*2,60000))},delay)}
+ try{ws=new WebSocket('wss://live-data.apex-timing.com:'+c.port+'/');conn.ws=ws}catch(e){retry();return}
+ ws.onopen=()=>{if(!current())return;clearTimeout(conn.timeout);delay=2000;live.state='Conectado · esperando datos';refreshLiveUI();try{ws.send('init')}catch{}};
+ ws.onmessage=async e=>{if(!current())return;try{const message=typeof e.data==='string'?e.data:await e.data.text();if(!current())return;const change=decoder.feed(message);live.phase=decoder.phase;if(change){live.rows=decoder.snapshot();if(live.rows.length){live.state='Datos en directo';live.lastData=Date.now()}else{live.state='Conectado · esperando datos';live.lastData=0}}refreshLiveUI()}catch{if(current()){live.state='Datos no interpretados';live.rows=[];refreshLiveUI()}}};
+ ws.onerror=()=>{if(current()){live.state='Sin conexión con Apex Timing';live.rows=[];refreshLiveUI()}};
+ ws.onclose=()=>{clearTimeout(conn.timeout);retry()};
+ conn.timeout=setTimeout(()=>{if(current()&&ws.readyState===WebSocket.CONNECTING)try{ws.close()}catch{}},15000);
+}
+function chooseCircuit(id){if(id===circuitId)return;stopCircuit();circuitId=CIRCUITS.some(c=>c.id===id)?id:'';live={state:circuitId?'Conectando con Apex Timing':'Selecciona un circuito',rows:[],lastData:0,phase:'',error:''};save();render();if(circuitId)connectCircuit()}
+function startMode(m){if(!currentCircuit())return;mode=m;selected=null;gridNotice='';save();page='Preparar';render()}
+function startPilot(){const field=document.getElementById('pilot-kart'),error=document.getElementById('kart-error');const value=String(field?.value??'').trim();if(!/^\d{1,5}$/.test(value)){if(error)error.textContent='Introduce el número de tu kart.';field?.focus();return}kartByCircuit[circuitId]=String(Number(value));save();openFull()}
 const fresh=mode=>({orientation:'landscape',background:'#06090c',items:PRESETS[mode].map(id=>({id,size:id==='delta'?'large':'small',color:MODULES[id][2]})),layouts:{}});
 let profiles=Object.fromEntries(Object.keys(PRESETS).map(m=>[m,fresh(m)]));let mode='Sprint',page='Inicio',editing=true,selected=null,full=false,gridNotice='',resizeAction='expand';
-try{const saved=JSON.parse(localStorage.getItem('telemetria:v1')||'null');if(saved&&saved.profiles){for(const m of Object.keys(PRESETS)){const p=saved.profiles[m];if(p&&Array.isArray(p.items))profiles[m]=p;}if(PRESETS[saved.mode])mode=saved.mode;}}catch{}
-const $=s=>document.querySelector(s),profile=()=>profiles[mode],save=()=>{try{localStorage.setItem('telemetria:v1',JSON.stringify({profiles,mode}));return true;}catch{return false;}};
+try{const saved=JSON.parse(localStorage.getItem('telemetria:v1')||'null');if(saved&&saved.profiles){for(const m of Object.keys(PRESETS)){const p=saved.profiles[m];if(p&&Array.isArray(p.items))profiles[m]=p;}if(PRESETS[saved.mode])mode=saved.mode;if(CIRCUITS.some(c=>c.id===saved.circuitId))circuitId=saved.circuitId;if(saved.kartByCircuit&&typeof saved.kartByCircuit==='object')kartByCircuit=saved.kartByCircuit;}}catch{}
+const $=s=>document.querySelector(s),profile=()=>profiles[mode],save=()=>{try{localStorage.setItem('telemetria:v1',JSON.stringify({profiles,mode,circuitId,kartByCircuit}));return true;}catch{return false;}};
 const tabs=['Inicio','Display','Timing','Historial'];
 const dimensions=o=>o==='portrait'?{cols:4,rows:8}:{cols:8,rows:4};
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
@@ -223,14 +311,15 @@ function placeCandidate(map,id,x,y,d){const src=map[id];if(!src)return null;cons
  const overlaps=Object.entries(map).filter(([k,v])=>k!==id&&intersects(q,v));if(overlaps.length!==1)return null;const [k,v]=overlaps[0];const swap={...v,x:src.x,y:src.y};const test={...map,[id]:q,[k]:swap};if(fits(test,id,q,d)&&fits(test,k,swap,d))return {[id]:q,[k]:swap};return null}
 function positionModule(id,x,y){const p=profile(),map=layoutFor(p),result=placeCandidate(map,id,x,y,dimensions(p.orientation));if(!result){gridNotice='Esa posición está ocupada. Prueba otra casilla.';render();return false}edit(()=>{Object.assign(map,result);selected=id});return true}
 function gridArea(r){return (r.y+1)+' / '+(r.x+1)+' / span '+r.h+' / span '+r.w}
-function modes(){return '<div class="modes">'+Object.keys(PRESETS).map(m=>'<button class="'+(mode===m?'active':'')+'" onclick="setMode(\''+m+'\')">'+m+'</button>').join('')+'</div>'}
+function modes(){return '<div class="modes">'+Object.keys(PRESETS).map(m=>'<button class="'+(mode===m?'active':'')+'" onclick="setMode(\''+m+'\')">'+modeLabel(m)+'</button>').join('')+'</div>'}
 function display(isEditing){const p=profile(),o='landscape',d=dimensions(o),map=layoutFor(p);const slots=isEditing?Array.from({length:d.cols*d.rows},(_,i)=>'<span class="grid-slot" aria-hidden="true" style="grid-area:'+gridArea({x:i%d.cols,y:Math.floor(i/d.cols),w:1,h:1})+'"></span>').join(''):'';
- return '<div class="screen '+(o==='portrait'?'portrait':'')+'" style="background:#06090c"><div class="screen-header"><span>● DEMO</span><span>'+mode.toUpperCase()+' / K22</span>'+(full?'<button class="exit" onclick="closeFull()" aria-label="Salir del modo piloto">Salir</button>':'')+'</div><div class="screen-grid fixed-grid '+(isEditing?'editing-grid':'')+'" style="--cols:'+d.cols+';--rows:'+d.rows+'">'+slots+p.items.map(x=>{const m=MODULES[x.id],r=map[x.id];if(!m||!r)return'';return '<div class="cell grid-module '+(isEditing&&selected===x.id?'selected':'')+'" data-module="'+x.id+'" style="grid-area:'+gridArea(r)+';--value-chars:'+Math.max(2.5,m[1].length*.65)+'" '+(isEditing?'tabindex="0" role="group" aria-label="'+m[0]+'" onclick="selected=\''+x.id+'\';render();"':'')+'>'+(isEditing?'<div class="module-edit-head"><span class="grab-handle" aria-hidden="true">⠿</span><button class="remove-module" aria-label="Eliminar '+m[0]+'" title="Eliminar '+m[0]+'" onclick="event.stopPropagation();toggle(\''+x.id+'\')">×</button></div>':'')+'<small>'+m[0]+'</small><strong style="color:'+x.color+'">'+m[1]+'</strong>'+(x.id==='delta'&&!isEditing?'<div class="delta-bar"><i></i></div>':'')+(isEditing?moduleArrows(x.id,r,map,d):'')+'</div>'}).join('')+(!p.items.length?'<div class="empty">Añade módulos desde el editor.</div>':'')+'</div></div>'}
+ return '<div class="screen '+(o==='portrait'?'portrait':'')+'" style="background:#06090c"><div class="screen-header">'+(full?'<span data-live-state>'+escapeHtml(liveStatus())+'</span><span class="live-circuit-name">'+escapeHtml(currentCircuit()?.name||'')+' · K'+escapeHtml(currentKart()||'—')+' · '+modeLabel(mode).toUpperCase()+'</span>':'<span>● EJEMPLO</span><span>'+modeLabel(mode).toUpperCase()+'</span>')+''+(full?'<button class="exit" onclick="closeFull()" aria-label="Salir del modo piloto">Salir</button>':'')+'</div><div class="screen-grid fixed-grid '+(isEditing?'editing-grid':'')+'" style="--cols:'+d.cols+';--rows:'+d.rows+'">'+slots+p.items.map(x=>{const m=MODULES[x.id],r=map[x.id];if(!m||!r)return'';return '<div class="cell grid-module '+(isEditing&&selected===x.id?'selected':'')+'" data-module="'+x.id+'" style="grid-area:'+gridArea(r)+';--value-chars:'+Math.max(2.5,m[1].length*.65)+'" '+(isEditing?'tabindex="0" role="group" aria-label="'+m[0]+'" onclick="selected=\''+x.id+'\';render();"':'')+'>'+(isEditing?'<div class="module-edit-head"><span class="grab-handle" aria-hidden="true">⠿</span><button class="remove-module" aria-label="Eliminar '+m[0]+'" title="Eliminar '+m[0]+'" onclick="event.stopPropagation();toggle(\''+x.id+'\')">×</button></div>':'')+'<small>'+m[0]+'</small><strong style="color:'+x.color+'" '+(full?'data-live-field="'+x.id+'"':'')+'>'+escapeHtml(full?liveValue(x.id):m[1])+'</strong>'+(x.id==='delta'&&!isEditing&&!full?'<div class="delta-bar"><i></i></div>':'')+(isEditing?moduleArrows(x.id,r,map,d):'')+'</div>'}).join('')+(!p.items.length?'<div class="empty">Añade módulos desde el editor.</div>':'')+'</div></div>'}
 function head(k,title,sub){return '<div class="heading"><div><div class="eyebrow">'+k+'</div><h1>'+title+'</h1><p>'+sub+'</p></div></div>'}
-function render(){profile().orientation='landscape';document.querySelector('#nav').innerHTML=tabs.map(t=>'<button class="'+(page===t?'active':'ghost')+'" onclick="go(\''+t+'\')">'+t+'</button>').join('');let out='';
-if(page==='Inicio')out=head('PREPARACIÓN DE PISTA','Cada vuelta cuenta.','Display y cronometraje para karting sprint.')+'<section class="panel hero"><div><div class="eyebrow">DISPLAY DE PILOTO</div><h2>Tu pantalla. Tu forma de correr.</h2><p>Prepara el display antes de cada tanda y elige qué datos necesitas tener a la vista.</p></div><div class="actions"><button class="primary" onclick="go(\'Display\')">Configurar display</button><button onclick="go(\'Timing\')">Ver timing</button></div></section><div class="metrics"><div class="metric"><small>Mejor vuelta · demo</small><strong style="color:#bd91ff">52.102</strong></div><div class="metric"><small>Última vuelta · demo</small><strong>52.384</strong></div><div class="metric"><small>Posición · demo</small><strong class="green">P3</strong></div></div><section class="panel"><h2>Preparar sesión</h2>'+modes()+'<div class="actions"><button onclick="go(\'Display\')">Configurar '+mode+'</button><button class="primary" onclick="openFull()">Iniciar display</button></div></section>';
+function render(){profile().orientation='landscape';document.body.classList.toggle('is-home',page==='Inicio');document.querySelector('#nav').innerHTML=tabs.map(t=>'<button class="'+(page===t||page==='Preparar'&&t==='Inicio'?'active':'ghost')+'" onclick="go(\''+t+'\')">'+t+'</button>').join('');let out='';
+if(page==='Inicio')out='<section class="panel session-home"><label for="circuit-select">Circuito</label><select id="circuit-select" onchange="chooseCircuit(this.value)"><option value="">Selecciona el circuito</option>'+CIRCUITS.map(c=>'<option value="'+c.id+'" '+(c.id===circuitId?'selected':'')+'>'+c.name+'</option>').join('')+'</select><p class="connection-note" data-live-state role="status">'+escapeHtml(liveStatus())+'</p><div class="session-modes">'+Object.keys(PRESETS).map(m=>'<button class="session-mode" '+(!currentCircuit()?'disabled':'')+' onclick="startMode(\''+m+'\')">'+modeLabel(m)+'</button>').join('')+'</div></section>';
+if(page==='Preparar')out=head('PREPARAR SESIÓN',modeLabel(mode),currentCircuit()?.name||'Selecciona un circuito')+'<section class="panel pilot-setup"><label for="pilot-kart">Número de tu kart</label><input id="pilot-kart" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" list="kart-options" value="'+escapeHtml(currentKart())+'" placeholder="Ej. 22"><datalist id="kart-options">'+kartChoices()+'</datalist><p class="connection-note" data-live-state role="status">'+escapeHtml(liveStatus())+'</p><p id="kart-error" class="grid-notice" role="status"></p><div class="actions"><button onclick="go(\'Inicio\')">Volver</button><button class="primary" onclick="startPilot()">Iniciar display</button></div></section>';
 if(page==='Display'){const p=profile();if(editing&&!p.items.some(i=>i.id===selected))selected=p.items[0]?.id||null;const x=p.items.find(i=>i.id===selected),d=dimensions(p.orientation);out=head('PILOTO','Editar display','Configura cada modalidad. El display de conducción siempre será horizontal.')+modes()+'<div class="split editor-split"><section class="panel editor-panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0">Display horizontal <span class="subtle">· '+d.cols+' × '+d.rows+'</span></h2><div class="actions"><button onclick="editing=!editing;render()">'+(editing?'Vista previa':'Editar')+'</button><button class="primary" onclick="openFull()">Pantalla completa</button></div></div>'+(editing?directionControls():'')+display(editing)+'<p class="note">'+(editing?'Usa las flechas de cada módulo para cambiar su tamaño. Arrastra para moverlo y pulsa × para quitarlo del display.':'Vista previa con datos ficticios. No utiliza sensores.')+'</p><p class="grid-notice" role="status">'+gridNotice+'</p></section><section class="panel controls"><h2>Personalización</h2><label>Módulos disponibles</label><div class="library">'+Object.entries(MODULES).map(([id,m])=>'<button class="'+(p.items.some(x=>x.id===id)?'active':'')+'" onclick="toggle(\''+id+'\')">'+(p.items.some(x=>x.id===id)?'✓ ':'+ ')+m[0]+'</button>').join('')+'</div><label for="selected">Editar color de módulo</label><select id="selected" onchange="selected=this.value;render()"><option value="">Selecciona un módulo</option>'+p.items.map(x=>'<option value="'+x.id+'" '+(selected===x.id?'selected':'')+'>'+MODULES[x.id][0]+'</option>').join('')+'</select>'+(x?'<label for="color">Color del valor</label><input id="color" type="color" value="'+x.color+'" onchange="edit(p=>p.items.find(i=>i.id===selected).color=this.value)">':'')+'<div class="actions" style="margin-top:19px"><button onclick="if(confirm(\'¿Restaurar este perfil?\')){profiles[mode]=fresh(mode);selected=null;save();render()}">Restaurar</button><button onclick="if(confirm(\'¿Vaciar este perfil?\'))edit(p=>{p.items=[];p.layouts={};selected=null})">Vaciar</button></div></section></div>';}
-if(page==='Timing')out=head('CRONOMETRAJE','Timing de carrera','Clasificación de demostración. No hay conexión al cronometraje oficial.')+'<section class="panel tablewrap"><table class="demo-table"><thead><tr><th>POS</th><th>KART</th><th>VUELTAS</th><th>ÚLTIMA</th><th>MEJOR</th><th>GAP</th></tr></thead><tbody>'+[['1','07','8','52.214','51.988','—'],['2','14','8','52.302','52.040','+0.625'],['3','22','8','52.384','52.102','+1.870'],['4','19','8','52.691','52.384','+2.712']].map(r=>'<tr '+(r[1]==='22'?'class="green"':'')+'>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>';
+if(page==='Timing')out=head('CRONOMETRAJE','Timing',currentCircuit()?.name||'Selecciona el circuito desde Inicio.')+'<section class="panel tablewrap"><div class="timing-status"><span data-live-state role="status">'+escapeHtml(liveStatus())+'</span><span data-live-phase>'+escapeHtml(live.phase)+'</span>'+(currentCircuit()?'<a href="'+currentCircuit().url+'" target="_blank" rel="noopener noreferrer">Timing oficial</a>':'')+'</div><table class="demo-table"><thead><tr><th>POS</th><th>KART</th><th>VUELTAS</th><th>ÚLTIMA</th><th>MEJOR</th><th>INTERVALO</th></tr></thead><tbody data-live-table>'+liveTimingRows()+'</tbody></table></section>';
 if(page==='Historial')out=head('SESIONES','Historial','Todavía no existen sesiones registradas. Aquí se guardarán los entrenamientos, clasificaciones y sprints reales.')+'<section class="panel"><div class="empty">Sin sesiones guardadas.</div></section>';
 if(full)out='<div class="full" id="pilot-full" role="dialog" aria-modal="true" aria-label="Display de piloto">'+display(false)+'</div>';
 document.querySelector('#view').innerHTML=out;document.body.classList.toggle('is-full',full);document.documentElement.classList.toggle('is-full',full);if(full)requestAnimationFrame(fitFull); }
@@ -263,11 +352,11 @@ async function lockLandscape(session){if(!full||session!==fullSession)return;
  try{if(screen.orientation?.lock){await screen.orientation.lock('landscape');if(full&&session===fullSession){landscapeLocked=true}else{try{screen.orientation.unlock()}catch{}}}}catch{}
  if(full&&session===fullSession)requestAnimationFrame(fitFull);
 }
-function openFull(){page='Display';profile().orientation='landscape';full=true;const session=++fullSession;render();const overlay=document.getElementById('pilot-full');const request=overlay.requestFullscreen||overlay.webkitRequestFullscreen;
+function openFull(){if(!currentCircuit()){page='Inicio';render();return}if(!currentKart()){page='Preparar';render();return}page='Display';profile().orientation='landscape';full=true;const session=++fullSession;render();const overlay=document.getElementById('pilot-full');const request=overlay.requestFullscreen||overlay.webkitRequestFullscreen;
  if(request){try{Promise.resolve(request.call(overlay)).then(()=>{if(!full||session!==fullSession)return;nativeFull=!!(document.fullscreenElement||document.webkitFullscreenElement);lockLandscape(session);requestAnimationFrame(fitFull)}).catch(()=>lockLandscape(session))}catch{lockLandscape(session)}}else{lockLandscape(session)}}
 function closeFull(){const exit=document.exitFullscreen||document.webkitExitFullscreen;const active=document.fullscreenElement||document.webkitFullscreenElement;full=false;fullSession++;nativeFull=false;unlockLandscape();if(active&&exit){try{Promise.resolve(exit.call(document)).catch(()=>{})}catch{}}render();}
 function onFullChange(){const active=document.fullscreenElement||document.webkitFullscreenElement;if(!active&&nativeFull&&full){full=false;fullSession++;nativeFull=false;unlockLandscape();render()}else{nativeFull=!!active;if(full)requestAnimationFrame(fitFull)}}
 document.addEventListener('fullscreenchange',onFullChange);document.addEventListener('webkitfullscreenchange',onFullChange);
 window.addEventListener('resize',()=>{if(full)requestAnimationFrame(fitFull)});window.addEventListener('orientationchange',()=>{if(full)requestAnimationFrame(fitFull)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&full)closeFull()});render();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&full)closeFull()});render();if(circuitId)connectCircuit();window.setInterval(refreshLiveUI,5000);
 </script></body></html>
