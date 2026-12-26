@@ -106,6 +106,12 @@ nav button{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
 @container (min-width: 130px){.module-arrows{grid-template-columns:repeat(4,minmax(0,1fr));max-width:175px}.module-arrows button.module-arrow{height:30px;min-height:30px}}
 @media(max-width:850px){.screen .fixed-grid.editing-grid,.screen.portrait .fixed-grid.editing-grid{min-height:calc(var(--rows) * 128px)}.editing-grid .grid-module .module-edit-head{height:26px}.editing-grid .grid-module{padding-top:29px}.editing-grid .grid-module .remove-module{width:27px;height:27px;min-width:27px;min-height:27px}.module-arrows button.module-arrow{min-height:30px;height:30px}.editing-grid .grid-module small{font-size:clamp(8px,12cqw,12px)}}
 @media(max-width:380px){.module-arrows{gap:2px}.editing-grid .grid-module{padding-left:2px;padding-right:2px}}
+
+/* Explicit width prevents aspect-ratio/min-height from expanding past the panel. */
+.screen{width:100%;min-width:0}
+.screen .fixed-grid.editing-grid,.screen.portrait .fixed-grid.editing-grid{width:100%;max-width:100%;min-width:0;aspect-ratio:auto}
+.screen .fixed-grid,.screen.portrait .fixed-grid{width:100%;max-width:100%;min-width:0}
+.editing-grid .grid-module{max-width:100%}
 </style></head>
 <body><main class="layout"><header><div class="brand"><div class="logo">T</div><div><strong>TELEMETRIA</strong><small>SPRINT LAB</small></div></div><div class="status"><span class="dot"></span> PROTOTIPO · SIN GPS</div></header>
 <nav id="nav" aria-label="Navegación"></nav><div id="view"></div><footer>TELEMETRIA · Prototipo visual v0.1 · Todos los datos de pista son simulados.</footer></main>
