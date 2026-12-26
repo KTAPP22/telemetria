@@ -1,4 +1,4 @@
-name: iOS build check
+name: iOS build and IPA
 on:
   workflow_dispatch:
   push:
@@ -8,10 +8,13 @@ on:
       - '.github/workflows/ios-check.yml'
 permissions:
   contents: read
+concurrency:
+  group: telemetria-ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 30
+    runs-on: macos-latest
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: mobile
@@ -20,5 +23,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
-      - run: npm run ios:build
+      - name: Install dependencies
+        run: npm install
+      - name: Build unsigned iPhone app and IPA
+        run: npm run ios:ipa
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TELEMETRIA-iOS-sin-firmar
+          path: mobile/dist/TELEMETRIA-iOS-sin-firmar.ipa
+          if-no-files-found: error
+          retention-days: 30
