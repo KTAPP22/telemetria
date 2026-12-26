@@ -360,7 +360,8 @@ class RaceBoxParser{
  }
 }
 const rb={device:null,characteristic:null,listener:null,disconnectListener:null,epoch:0,state:'Desconectado',busy:false,connected:false,parser:new RaceBoxParser(),packets:0,lastAt:0,arrivals:[],latest:null,error:''};
-function raceBoxSupported(){return typeof navigator!=='undefined'&&typeof navigator.bluetooth?.requestDevice==='function'}
+function raceBoxBluetooth(){return window.TelemetriaNativeBluetooth||(typeof navigator!=='undefined'?navigator.bluetooth:undefined)}
+function raceBoxSupported(){return typeof raceBoxBluetooth()?.requestDevice==='function'}
 function raceBoxStatus(){return rb.connected&&rb.lastAt&&Date.now()-rb.lastAt>3000?'Conectado · sin datos recientes':rb.state}
 function raceBoxStats(){
  const recent=rb.arrivals.filter(t=>Date.now()-t<2000);rb.arrivals=recent;
@@ -388,7 +389,7 @@ async function connectRaceBox(){
  const epoch=++rb.epoch;rb.busy=true;rb.state='Buscando RaceBox cercano';rb.error='';rb.parser=new RaceBoxParser();rb.packets=0;rb.lastAt=0;rb.arrivals=[];rb.latest=null;refreshRaceBoxUI();
  let device;
  try{
-  device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'RaceBox'},{namePrefix:'Racebox'},{services:[RB_SERVICE]}],optionalServices:[RB_SERVICE]});
+  device=await raceBoxBluetooth().requestDevice({filters:[{namePrefix:'RaceBox'},{namePrefix:'Racebox'},{services:[RB_SERVICE]}],optionalServices:[RB_SERVICE]});
   if(epoch!==rb.epoch)return;
   if(device.name&&!/^racebox/i.test(device.name))throw Error('El dispositivo seleccionado no se identifica como RaceBox.');
   rb.device=device;rb.state='Conectando por Bluetooth';refreshRaceBoxUI();
@@ -405,7 +406,7 @@ async function connectRaceBox(){
 }
 function raceBoxView(){
  const stats=raceBoxStats(),supported=raceBoxSupported();
- return '<button class="ghost history-back" onclick="go(&quot;Inicio&quot;)">← Volver a Inicio</button>'+head('BLUETOOTH','RaceBox Mini S','Prueba de conexión de solo lectura.')+'<section class="panel rb-panel"><div class="rb-state" role="status"><span>Estado</span><strong data-rb="status">'+escapeHtml(stats.status)+'</strong><small data-rb="device">'+escapeHtml(stats.device)+'</small></div>'+(!supported?'<p class="rb-warning">Este navegador no permite conectar dispositivos Bluetooth. Prueba Chrome en Android o Chrome/Edge en un ordenador compatible. En iPhone necesitaremos la versión nativa.</p>':'<p class="note">Cierra la app oficial de RaceBox si está conectada al dispositivo. El GPS puede tardar en obtener señal, especialmente en interiores.</p>')+'<div class="actions rb-actions"><button class="primary" id="rb-connect" onclick="connectRaceBox()" '+(!supported||rb.busy||rb.connected?'disabled':'')+'>'+(rb.busy?'Conectando…':'Buscar y conectar')+'</button><button id="rb-disconnect" onclick="disconnectRaceBox()" '+(!rb.connected&&!rb.busy?'disabled':'')+'>Desconectar</button></div><p class="rb-error" data-rb="error" role="status">'+escapeHtml(stats.error)+'</p><div class="detail-kpis rb-kpis">'+[['Paquetes válidos','packets'],['Frecuencia recibida','hz'],['Señal GPS','fix'],['Satélites','satellites'],['Batería estimada','battery'],['Precisión horizontal','accuracy'],['Tramas descartadas','invalid']].map(([label,key])=>'<div class="detail-stat"><span>'+label+'</span><strong data-rb="'+key+'">'+escapeHtml(stats[key])+'</strong></div>').join('')+'</div><p class="note">Los valores se reciben directamente del dispositivo. Esta prueba no cambia el firmware, no guarda sesiones ni transmite datos GPS.</p></section>';
+ return '<button class="ghost history-back" onclick="go(&quot;Inicio&quot;)">← Volver a Inicio</button>'+head('BLUETOOTH','RaceBox Mini S','Prueba de conexión de solo lectura.')+'<section class="panel rb-panel"><div class="rb-state" role="status"><span>Estado</span><strong data-rb="status">'+escapeHtml(stats.status)+'</strong><small data-rb="device">'+escapeHtml(stats.device)+'</small></div>'+(!supported?'<p class="rb-warning">Este navegador no permite conectar dispositivos Bluetooth. Prueba Chrome en Android o Chrome/Edge en un ordenador compatible. En iPhone utiliza la aplicación nativa de TELEMETRIA.</p>':'<p class="note">Cierra la app oficial de RaceBox si está conectada al dispositivo. El GPS puede tardar en obtener señal, especialmente en interiores.</p>')+'<div class="actions rb-actions"><button class="primary" id="rb-connect" onclick="connectRaceBox()" '+(!supported||rb.busy||rb.connected?'disabled':'')+'>'+(rb.busy?'Conectando…':'Buscar y conectar')+'</button><button id="rb-disconnect" onclick="disconnectRaceBox()" '+(!rb.connected&&!rb.busy?'disabled':'')+'>Desconectar</button></div><p class="rb-error" data-rb="error" role="status">'+escapeHtml(stats.error)+'</p><div class="detail-kpis rb-kpis">'+[['Paquetes válidos','packets'],['Frecuencia recibida','hz'],['Señal GPS','fix'],['Satélites','satellites'],['Batería estimada','battery'],['Precisión horizontal','accuracy'],['Tramas descartadas','invalid']].map(([label,key])=>'<div class="detail-stat"><span>'+label+'</span><strong data-rb="'+key+'">'+escapeHtml(stats[key])+'</strong></div>').join('')+'</div><p class="note">Los valores se reciben directamente del dispositivo. Esta prueba no cambia el firmware, no guarda sesiones ni transmite datos GPS.</p></section>';
 }
 const CIRCUITS=[
  {id:'lucas',name:'Kartódromo Lucas Guerrero',port:9953,url:'https://live.apex-timing.com/kartodromo-lucas-guerrero/'},
