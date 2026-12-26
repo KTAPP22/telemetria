@@ -112,6 +112,78 @@ nav button{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
 .screen .fixed-grid.editing-grid,.screen.portrait .fixed-grid.editing-grid{width:100%;max-width:100%;min-width:0;aspect-ratio:auto}
 .screen .fixed-grid,.screen.portrait .fixed-grid{width:100%;max-width:100%;min-width:0}
 .editing-grid .grid-module{max-width:100%}
+
+/* Compact navigation and editor. Driving display keeps its large type. */
+body{font-size:14px}
+.layout{max-width:1200px;padding:0 24px 20px}
+header{height:60px;gap:12px}
+.brand{gap:9px}.brand strong{font-size:16px;letter-spacing:1px}.brand small{font-size:9px;letter-spacing:1.3px}.logo{width:30px;height:30px;font-size:19px}
+.status{font-size:10px;gap:6px}.dot{width:7px;height:7px}
+nav{padding:11px 0;gap:6px}
+nav button{font-size:13px;min-height:38px;padding:7px 10px}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.7px;margin:0 0 5px}
+h2{font-size:16px;margin:0 0 9px}
+.heading{margin:12px 0 15px;gap:4px}
+.eyebrow{font-size:10px;letter-spacing:1.3px;margin-bottom:5px}
+p{font-size:14px;line-height:1.45;margin:0 0 10px}
+.panel{padding:14px;border-radius:11px}
+.hero{min-height:185px;gap:12px}.hero h2{font-size:clamp(24px,3vw,30px);margin-bottom:8px}
+.actions,.toolbar{gap:6px}
+button{padding:7px 11px;font-size:13px;min-height:38px}
+.modes{gap:6px;margin-bottom:10px}.modes button{min-height:39px}
+.metrics{gap:8px;margin:11px 0}.metric{padding:11px;border-radius:8px}.metric strong{font-size:23px;margin:4px 0}.metric small{font-size:10px;letter-spacing:.5px}
+.split{gap:12px;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr)}
+.controls label{margin:10px 0 4px;font-size:12px}
+.controls input,.controls select{padding:7px 8px;min-height:38px;font-size:14px}
+.library{gap:5px;margin:8px 0}.library button{min-height:37px;font-size:12px;padding:7px 9px}
+.direction-panel{padding:7px 9px;gap:6px;margin-bottom:8px;border-radius:8px}
+.direction-title strong{font-size:12px}.direction-title .subtle{font-size:11px}.direction-mode button{font-size:12px;min-height:34px;padding:5px 8px}
+.screen{padding:8px;border-radius:10px}.screen-header{margin-bottom:6px;min-height:16px}
+.screen .fixed-grid:not(.editing-grid){aspect-ratio:16/9;min-height:0;grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.screen .fixed-grid.editing-grid{min-height:calc(var(--rows) * 105px)}
+.note{font-size:11px;line-height:1.4;margin:8px 0 0}
+footer{margin-top:16px;font-size:11px}
+.demo-table td,.demo-table th{padding:8px 6px;font-size:12px}
+@media(max-width:850px){
+ .layout{padding:0 max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .heading{margin:10px 0 12px}.heading p{margin:0}
+ header{height:54px}.brand strong{font-size:14px}.brand small{font-size:8px}.logo{width:27px;height:27px}
+ nav{padding:8px 0;gap:4px}nav button{min-height:42px;padding:7px 3px;font-size:12px}
+ h1{font-size:24px}.panel{padding:11px}.hero{min-height:165px}.hero h2{font-size:25px}
+ .modes{gap:4px}.modes button{min-height:42px;padding:7px 4px;font-size:12px}
+ .metrics{gap:5px}.metric{padding:8px 6px}.metric strong{font-size:18px}.metric small{font-size:9px}
+ button{min-height:42px}.controls input,.controls select{min-height:42px;font-size:16px}.library button{min-height:42px}
+ .editor-split{gap:10px}
+ .editor-panel{padding:8px;min-width:0}.editor-panel>.toolbar{margin-bottom:8px!important;align-items:center;gap:6px}
+ .editor-panel .toolbar h2{font-size:14px}.editor-panel .toolbar .actions{width:100%;gap:5px}
+ .editor-panel .toolbar button{min-height:40px;padding:7px 6px}
+ .direction-panel{margin-bottom:7px;padding:6px}.direction-mode button{min-height:40px;padding:6px 7px}
+ .editor-panel .screen{padding:5px;border-radius:8px;min-width:0;width:100%}
+ .screen-header{font-size:9px;margin-bottom:4px}
+ .editor-panel .screen .fixed-grid.editing-grid{min-height:calc(var(--rows) * 110px);gap:3px}
+ .editing-grid .grid-module{padding:23px 2px 3px;gap:2px}
+ .editing-grid .grid-module .module-edit-head{inset:2px 2px auto;height:21px}
+ .editing-grid .grid-module .remove-module{min-height:22px;height:22px;width:22px;min-width:22px;font-size:16px}
+ .editing-grid .grid-module .grab-handle{font-size:13px!important}
+ .editing-grid .grid-module small{font-size:clamp(8px,11cqw,12px);max-width:100%}
+ .editing-grid .grid-module strong{font-size:clamp(11px,min(calc(92cqw / var(--value-chars,4)),19cqh),42px)}
+ .module-arrows{gap:2px;margin:2px 0 0}.module-arrows button.module-arrow{min-height:26px;height:26px;font-size:17px}
+}
+@media(max-width:390px){
+ .layout{padding-left:7px;padding-right:7px}.editor-panel{padding:5px}.editor-panel .screen{padding:4px}
+ .editor-panel .screen .fixed-grid.editing-grid{gap:2px;min-height:calc(var(--rows) * 108px)}
+ .brand small{display:none}.status{font-size:9px}.metrics .metric strong{font-size:17px}
+ .module-arrows button.module-arrow{min-height:25px;height:25px;font-size:16px}
+}
+/* Driver layout is always landscape, even on browsers that cannot lock orientation. */
+.full .screen .fixed-grid,.full .screen.portrait .fixed-grid{aspect-ratio:auto;min-height:0}
+.full .screen-header{min-height:32px;margin:0 0 4px}
+.full .screen-header .exit{min-height:32px}
+@media(orientation:portrait){
+ .full .screen,.full .screen.portrait{position:absolute;top:50%;left:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;box-sizing:border-box;padding:max(4px,env(safe-area-inset-top),env(safe-area-inset-bottom),env(safe-area-inset-left),env(safe-area-inset-right));}
+ .full .screen-header{min-height:26px;margin:0 0 3px}.full .screen-header .exit{min-height:26px;font-size:10px;padding:3px 8px}
+}
 </style></head>
 <body><main class="layout"><header><div class="brand"><div class="logo">T</div><div><strong>TELEMETRIA</strong><small>SPRINT LAB</small></div></div><div class="status"><span class="dot"></span> PROTOTIPO · SIN GPS</div></header>
 <nav id="nav" aria-label="Navegación"></nav><div id="view"></div><footer>TELEMETRIA · Prototipo visual v0.1 · Todos los datos de pista son simulados.</footer></main>
@@ -133,7 +205,7 @@ function makeLayout(p,o){const d=dimensions(o);let map={};const items=p.items.fi
 function layoutFor(p,o=p.orientation){p.layouts=p.layouts||{};let map=p.layouts[o],d=dimensions(o);
  const ids=p.items.filter(i=>MODULES[i.id]).map(i=>i.id);if(!map||ids.some(id=>!map[id]||!fits(map,id,map[id],d))||Object.keys(map).some(id=>!ids.includes(id))){map=makeLayout(p,o);p.layouts[o]=map}return map}
 function go(p){page=p;full=false;gridNotice='';render()}
-function setMode(m){mode=m;selected=null;gridNotice='';save();render()}
+function setMode(m){mode=m;profile().orientation='landscape';selected=null;gridNotice='';save();render()}
 function edit(fn){gridNotice='';fn(profile());save();render()}
 function toggle(id){const p=profile(),i=p.items.findIndex(x=>x.id===id);if(i>=0){edit(p=>{p.items.splice(i,1);if(selected===id)selected=null;for(const m of Object.values(p.layouts||{}))delete m[id]});return}
  const map=layoutFor(p),r=findSpace(map,id,2,1,dimensions(p.orientation));if(!r){gridNotice='No quedan casillas libres. Reduce o elimina algún módulo.';render();return}
@@ -152,12 +224,12 @@ function placeCandidate(map,id,x,y,d){const src=map[id];if(!src)return null;cons
 function positionModule(id,x,y){const p=profile(),map=layoutFor(p),result=placeCandidate(map,id,x,y,dimensions(p.orientation));if(!result){gridNotice='Esa posición está ocupada. Prueba otra casilla.';render();return false}edit(()=>{Object.assign(map,result);selected=id});return true}
 function gridArea(r){return (r.y+1)+' / '+(r.x+1)+' / span '+r.h+' / span '+r.w}
 function modes(){return '<div class="modes">'+Object.keys(PRESETS).map(m=>'<button class="'+(mode===m?'active':'')+'" onclick="setMode(\''+m+'\')">'+m+'</button>').join('')+'</div>'}
-function display(isEditing){const p=profile(),o=p.orientation,d=dimensions(o),map=layoutFor(p);const slots=isEditing?Array.from({length:d.cols*d.rows},(_,i)=>'<span class="grid-slot" aria-hidden="true" style="grid-area:'+gridArea({x:i%d.cols,y:Math.floor(i/d.cols),w:1,h:1})+'"></span>').join(''):'';
+function display(isEditing){const p=profile(),o='landscape',d=dimensions(o),map=layoutFor(p);const slots=isEditing?Array.from({length:d.cols*d.rows},(_,i)=>'<span class="grid-slot" aria-hidden="true" style="grid-area:'+gridArea({x:i%d.cols,y:Math.floor(i/d.cols),w:1,h:1})+'"></span>').join(''):'';
  return '<div class="screen '+(o==='portrait'?'portrait':'')+'" style="background:'+p.background+'"><div class="screen-header"><span>● DEMO</span><span>'+mode.toUpperCase()+' / K22</span>'+(full?'<button class="exit" onclick="closeFull()" aria-label="Salir del modo piloto">Salir</button>':'')+'</div><div class="screen-grid fixed-grid '+(isEditing?'editing-grid':'')+'" style="--cols:'+d.cols+';--rows:'+d.rows+'">'+slots+p.items.map(x=>{const m=MODULES[x.id],r=map[x.id];if(!m||!r)return'';return '<div class="cell grid-module '+(isEditing&&selected===x.id?'selected':'')+'" data-module="'+x.id+'" style="grid-area:'+gridArea(r)+';--value-chars:'+Math.max(2.5,m[1].length*.65)+'" '+(isEditing?'tabindex="0" role="group" aria-label="'+m[0]+'" onclick="selected=\''+x.id+'\';render();"':'')+'>'+(isEditing?'<div class="module-edit-head"><span class="grab-handle" aria-hidden="true">⠿</span><button class="remove-module" aria-label="Eliminar '+m[0]+'" title="Eliminar '+m[0]+'" onclick="event.stopPropagation();toggle(\''+x.id+'\')">×</button></div>':'')+'<small>'+m[0]+'</small><strong style="color:'+x.color+'">'+m[1]+'</strong>'+(x.id==='delta'&&!isEditing?'<div class="delta-bar"><i></i></div>':'')+(isEditing?moduleArrows(x.id,r,map,d):'')+'</div>'}).join('')+(!p.items.length?'<div class="empty">Añade módulos desde el editor.</div>':'')+'</div></div>'}
 function head(k,title,sub){return '<div class="heading"><div><div class="eyebrow">'+k+'</div><h1>'+title+'</h1><p>'+sub+'</p></div></div>'}
-function render(){document.querySelector('#nav').innerHTML=tabs.map(t=>'<button class="'+(page===t?'active':'ghost')+'" onclick="go(\''+t+'\')">'+t+'</button>').join('');let out='';
+function render(){profile().orientation='landscape';document.querySelector('#nav').innerHTML=tabs.map(t=>'<button class="'+(page===t?'active':'ghost')+'" onclick="go(\''+t+'\')">'+t+'</button>').join('');let out='';
 if(page==='Inicio')out=head('PREPARACIÓN DE PISTA','Cada vuelta cuenta.','Display y cronometraje para karting sprint.')+'<section class="panel hero"><div><div class="eyebrow">DISPLAY DE PILOTO</div><h2>Tu pantalla. Tu forma de correr.</h2><p>Prepara el display antes de cada tanda y elige qué datos necesitas tener a la vista.</p></div><div class="actions"><button class="primary" onclick="go(\'Display\')">Configurar display</button><button onclick="go(\'Timing\')">Ver timing</button></div></section><div class="metrics"><div class="metric"><small>Mejor vuelta · demo</small><strong style="color:#bd91ff">52.102</strong></div><div class="metric"><small>Última vuelta · demo</small><strong>52.384</strong></div><div class="metric"><small>Posición · demo</small><strong class="green">P3</strong></div></div><section class="panel"><h2>Preparar sesión</h2>'+modes()+'<div class="actions"><button onclick="go(\'Display\')">Configurar '+mode+'</button><button class="primary" onclick="openFull()">Iniciar display</button></div></section>';
-if(page==='Display'){const p=profile();if(editing&&!p.items.some(i=>i.id===selected))selected=p.items[0]?.id||null;const x=p.items.find(i=>i.id===selected),d=dimensions(p.orientation);out=head('PILOTO','Editor de display','Configura cada modalidad por separado. Los cambios se guardan en este navegador.')+modes()+'<div class="split"><section class="panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0">Vista del piloto <span class="subtle">· '+d.cols+' × '+d.rows+'</span></h2><div class="actions"><button onclick="editing=!editing;render()">'+(editing?'Vista previa':'Editar')+'</button><button class="primary" onclick="openFull()">Pantalla completa</button></div></div>'+(editing?directionControls():'')+display(editing)+'<p class="note">'+(editing?'Usa las flechas de cada módulo para cambiar su tamaño. Arrastra para moverlo y pulsa × para quitarlo del display.':'Vista previa con datos ficticios. No utiliza sensores.')+'</p><p class="grid-notice" role="status">'+gridNotice+'</p></section><section class="panel controls"><h2>Personalización</h2><div class="inline"><div><label for="orientation">Orientación</label><select id="orientation" onchange="edit(p=>p.orientation=this.value)"><option value="landscape" '+(p.orientation==='landscape'?'selected':'')+'>Horizontal</option><option value="portrait" '+(p.orientation==='portrait'?'selected':'')+'>Vertical</option></select></div><div><label for="background">Fondo</label><input id="background" type="color" value="'+p.background+'" onchange="edit(p=>p.background=this.value)"></div></div><label>Módulos disponibles</label><div class="library">'+Object.entries(MODULES).map(([id,m])=>'<button class="'+(p.items.some(x=>x.id===id)?'active':'')+'" onclick="toggle(\''+id+'\')">'+(p.items.some(x=>x.id===id)?'✓ ':'+ ')+m[0]+'</button>').join('')+'</div><label for="selected">Editar color de módulo</label><select id="selected" onchange="selected=this.value;render()"><option value="">Selecciona un módulo</option>'+p.items.map(x=>'<option value="'+x.id+'" '+(selected===x.id?'selected':'')+'>'+MODULES[x.id][0]+'</option>').join('')+'</select>'+(x?'<label for="color">Color del valor</label><input id="color" type="color" value="'+x.color+'" onchange="edit(p=>p.items.find(i=>i.id===selected).color=this.value)">':'')+'<div class="actions" style="margin-top:19px"><button onclick="if(confirm(\'¿Restaurar este perfil?\')){profiles[mode]=fresh(mode);selected=null;save();render()}">Restaurar</button><button onclick="if(confirm(\'¿Vaciar este perfil?\'))edit(p=>{p.items=[];p.layouts={};selected=null})">Vaciar</button></div></section></div>';}
+if(page==='Display'){const p=profile();if(editing&&!p.items.some(i=>i.id===selected))selected=p.items[0]?.id||null;const x=p.items.find(i=>i.id===selected),d=dimensions(p.orientation);out=head('PILOTO','Editar display','Configura cada modalidad. El display de conducción siempre será horizontal.')+modes()+'<div class="split editor-split"><section class="panel editor-panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0">Display horizontal <span class="subtle">· '+d.cols+' × '+d.rows+'</span></h2><div class="actions"><button onclick="editing=!editing;render()">'+(editing?'Vista previa':'Editar')+'</button><button class="primary" onclick="openFull()">Pantalla completa</button></div></div>'+(editing?directionControls():'')+display(editing)+'<p class="note">'+(editing?'Usa las flechas de cada módulo para cambiar su tamaño. Arrastra para moverlo y pulsa × para quitarlo del display.':'Vista previa con datos ficticios. No utiliza sensores.')+'</p><p class="grid-notice" role="status">'+gridNotice+'</p></section><section class="panel controls"><h2>Personalización</h2><label for="background">Fondo del display</label><input id="background" type="color" value="'+p.background+'" onchange="edit(p=>p.background=this.value)"><label>Módulos disponibles</label><div class="library">'+Object.entries(MODULES).map(([id,m])=>'<button class="'+(p.items.some(x=>x.id===id)?'active':'')+'" onclick="toggle(\''+id+'\')">'+(p.items.some(x=>x.id===id)?'✓ ':'+ ')+m[0]+'</button>').join('')+'</div><label for="selected">Editar color de módulo</label><select id="selected" onchange="selected=this.value;render()"><option value="">Selecciona un módulo</option>'+p.items.map(x=>'<option value="'+x.id+'" '+(selected===x.id?'selected':'')+'>'+MODULES[x.id][0]+'</option>').join('')+'</select>'+(x?'<label for="color">Color del valor</label><input id="color" type="color" value="'+x.color+'" onchange="edit(p=>p.items.find(i=>i.id===selected).color=this.value)">':'')+'<div class="actions" style="margin-top:19px"><button onclick="if(confirm(\'¿Restaurar este perfil?\')){profiles[mode]=fresh(mode);selected=null;save();render()}">Restaurar</button><button onclick="if(confirm(\'¿Vaciar este perfil?\'))edit(p=>{p.items=[];p.layouts={};selected=null})">Vaciar</button></div></section></div>';}
 if(page==='Timing')out=head('CRONOMETRAJE','Timing de carrera','Clasificación de demostración. No hay conexión al cronometraje oficial.')+'<section class="panel tablewrap"><table class="demo-table"><thead><tr><th>POS</th><th>KART</th><th>VUELTAS</th><th>ÚLTIMA</th><th>MEJOR</th><th>GAP</th></tr></thead><tbody>'+[['1','07','8','52.214','51.988','—'],['2','14','8','52.302','52.040','+0.625'],['3','22','8','52.384','52.102','+1.870'],['4','19','8','52.691','52.384','+2.712']].map(r=>'<tr '+(r[1]==='22'?'class="green"':'')+'>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>';
 if(page==='Historial')out=head('SESIONES','Historial','Todavía no existen sesiones registradas. Aquí se guardarán los entrenamientos, clasificaciones y sprints reales.')+'<section class="panel"><div class="empty">Sin sesiones guardadas.</div></section>';
 if(full)out='<div class="full" id="pilot-full" role="dialog" aria-modal="true" aria-label="Display de piloto">'+display(false)+'</div>';
@@ -185,11 +257,17 @@ document.addEventListener('keydown',e=>{const card=e.target.closest?.('.editing-
 function fitFull(){const grid=document.querySelector('#pilot-full .screen-grid');if(!full||!grid)return;
  for(const c of grid.querySelectorAll('.cell')){const value=c.querySelector('strong'),label=c.querySelector('small');if(!value||!label)continue;const width=c.clientWidth,height=c.clientHeight;label.style.fontSize=Math.max(8,Math.min(20,width/11,height*.19))+'px';value.style.fontSize=Math.max(10,Math.min(168,(width-10)/Math.max(1,value.textContent.length*.59),height*.54))+'px';}
 }
-let nativeFull=false;
-function openFull(){page='Display';full=true;render();const overlay=document.getElementById('pilot-full');const request=overlay.requestFullscreen||overlay.webkitRequestFullscreen;if(request){try{Promise.resolve(request.call(overlay)).then(()=>{nativeFull=!!(document.fullscreenElement||document.webkitFullscreenElement);fitFull()}).catch(()=>fitFull())}catch{fitFull()}}}
-function closeFull(){const exit=document.exitFullscreen||document.webkitExitFullscreen;const active=document.fullscreenElement||document.webkitFullscreenElement;full=false;nativeFull=false;if(active&&exit){try{Promise.resolve(exit.call(document)).catch(()=>{})}catch{}}render();}
-function onFullChange(){const active=document.fullscreenElement||document.webkitFullscreenElement;if(!active&&nativeFull&&full){full=false;nativeFull=false;render()}else{nativeFull=!!active;if(full)requestAnimationFrame(fitFull)}}
+let nativeFull=false,landscapeLocked=false,fullSession=0;
+function unlockLandscape(){if(landscapeLocked){try{screen.orientation?.unlock?.()}catch{}landscapeLocked=false}}
+async function lockLandscape(session){if(!full||session!==fullSession)return;
+ try{if(screen.orientation?.lock){await screen.orientation.lock('landscape');if(full&&session===fullSession){landscapeLocked=true}else{try{screen.orientation.unlock()}catch{}}}}catch{}
+ if(full&&session===fullSession)requestAnimationFrame(fitFull);
+}
+function openFull(){page='Display';profile().orientation='landscape';full=true;const session=++fullSession;render();const overlay=document.getElementById('pilot-full');const request=overlay.requestFullscreen||overlay.webkitRequestFullscreen;
+ if(request){try{Promise.resolve(request.call(overlay)).then(()=>{if(!full||session!==fullSession)return;nativeFull=!!(document.fullscreenElement||document.webkitFullscreenElement);lockLandscape(session);requestAnimationFrame(fitFull)}).catch(()=>lockLandscape(session))}catch{lockLandscape(session)}}else{lockLandscape(session)}}
+function closeFull(){const exit=document.exitFullscreen||document.webkitExitFullscreen;const active=document.fullscreenElement||document.webkitFullscreenElement;full=false;fullSession++;nativeFull=false;unlockLandscape();if(active&&exit){try{Promise.resolve(exit.call(document)).catch(()=>{})}catch{}}render();}
+function onFullChange(){const active=document.fullscreenElement||document.webkitFullscreenElement;if(!active&&nativeFull&&full){full=false;fullSession++;nativeFull=false;unlockLandscape();render()}else{nativeFull=!!active;if(full)requestAnimationFrame(fitFull)}}
 document.addEventListener('fullscreenchange',onFullChange);document.addEventListener('webkitfullscreenchange',onFullChange);
-window.addEventListener('resize',()=>{if(full)requestAnimationFrame(fitFull)});
+window.addEventListener('resize',()=>{if(full)requestAnimationFrame(fitFull)});window.addEventListener('orientationchange',()=>{if(full)requestAnimationFrame(fitFull)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&full)closeFull()});render();
 </script></body></html>
