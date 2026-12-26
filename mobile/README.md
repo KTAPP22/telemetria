@@ -22,3 +22,13 @@ La aplicación solo se suscribe a notificaciones UART BLE; no escribe comandos n
 Para una actualización: `npm run ios:setup`. El script genera el proyecto iOS local, añade la descripción de permiso Bluetooth y sincroniza los archivos web. Se conserva la configuración de firma local.
 
 Referencias: https://capacitorjs.com/docs/v7/ios y https://github.com/capacitor-community/bluetooth-le/tree/v7.2.0.
+
+## IPA para un iPhone físico
+
+El workflow `iOS build and IPA` de GitHub Actions compila para iPhone real (iphoneos/arm64), no para simulador, y genera el artefacto `TELEMETRIA-iOS-sin-firmar`. Una vez que el workflow termine correctamente, descarga el artefacto en la pestaña Actions y extrae `TELEMETRIA-iOS-sin-firmar.ipa`.
+
+En macOS también puedes ejecutar `npm run ios:ipa`. El archivo se guarda en `mobile/dist/`.
+
+**Importante:** el IPA no está firmado ni se puede instalar directamente desde Safari. Usa Xcode con tu propio Apple Account para las pruebas personales, o firma y distribuye mediante una cuenta Apple Developer para TestFlight/App Store. Las pruebas gratuitas de Apple tienen una vigencia limitada a siete días. No compartas tu contraseña, certificados privados ni códigos de verificación con el repositorio. La versión web sigue disponible sin cambios.
+
+Para distribuir en TestFlight o App Store habrá que preparar el icono definitivo, revisar permisos, firmar el build y probar la conexión BLE con hardware físico. Este proyecto no incluye credenciales de firma.
